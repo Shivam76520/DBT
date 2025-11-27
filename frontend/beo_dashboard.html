@@ -1,14 +1,187 @@
-<article class="role-card beo">
-    <div class="role-badge">🎯</div>
-    <h3>Campaign Wizard</h3>
-    <p>Create and manage DBT awareness campaigns for the block.</p>
-    <a class="proceed-btn" href="#">Proceed →</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Wizard - BEO Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 40px;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        justify-content: center;
+        margin-top: 60px;
+    }
+
+    /* #### CARD #### */
+    .role-card {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid #eaeaea;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .role-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+        border-top: 5px solid var(--accent);
+    }
+
+    /* ICON STYLE LIKE IMAGE */
+    .role-badge {
+        font-size: 45px;
+        margin-bottom: 10px;
+        animation: floatIcon 2.5s infinite ease-in-out;
+    }
+
+    @keyframes floatIcon {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+        100% { transform: translateY(0px); }
+    }
+
+    /* TITLE */
+    .role-card h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+        animation: fadeSlide 1.2s ease;
+    }
+
+    /* DESCRIPTION */
+    .role-card p {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+        animation: fadeSlide 1.4s ease;
+    }
+
+    /* BUTTON */
+    .proceed-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: white;
+        background: var(--accent);
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .proceed-btn:hover {
+        background: #004a99;
+    }
+
+    @keyframes fadeSlide {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0px); }
+    }
+
+    /* Dark mode overrides */
+    body.dark .role-card {
+        background: #1e293b;
+        border-color: rgba(255,255,255,0.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    body.dark .role-card:hover {
+        box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+</style>
+
+
+</head>
+
+<body>
+
+    <div class="top-strap">
+
+        <div class="strap-controls">
+
+            <button id="dark-toggle" title="Toggle Dark Mode">🌙</button>
+
+        </div>
+
+    </div>
+
+    <a href="index.html" class="back-btn">← Back to Home</a>
+
+
+<style>
+.back-btn {
+    position: absolute;
+    top: 20px;     /* upar se distance */
+    left: 20px;    /* left side se distance */
+    padding: 10px 14px;
+    margin: 0;
+    font-size: 14px;
+    color: white;
+    background: #005bbb;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.back-btn:hover {
+    background: #004a99;
+}
+</style>
+
+<div class="role-grid">
+
+  <!-- Reports Card -->
+  <article class="role-card beo">
+    <div class="role-badge">📊</div>
+    <h3>Reports</h3>
+    <p>Generate and view detailed reports on campaign performance and outcomes.</p>
+    <a class="proceed-btn" href="reports.html">Proceed →</a>
   </article>
-=======
+
+  <!-- School Status Card -->
+  <article class="role-card beo">
+    <div class="role-badge">🏫</div>
+    <h3>School Status</h3>
+    <p>Monitor the status and engagement of schools in DBT awareness campaigns.</p>
+    <a class="proceed-btn" href="school status.html">Proceed →</a>
+  </article>
+
+  <!-- Notice Card -->
+  <article class="role-card beo">
+    <div class="role-badge">📢</div>
+    <h3>Notice</h3>
+    <p>Post and manage notices related to campaigns and important updates.</p>
+    <a class="proceed-btn" href="notice.html">Proceed →</a>
+  </article>
+
   <!-- Campaign Wizard Card -->
   <article class="role-card beo">
     <div class="role-badge">🎯</div>
     <h3>Campaign Wizard</h3>
     <p>Create and manage DBT awareness campaigns for the block.</p>
-    <a class="proceed-btn" href="campaign_wizard.html">Proceed →</a>
+    <a class="proceed-btn" href="campaignwizard.html">Proceed →</a>
   </article>
+
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
