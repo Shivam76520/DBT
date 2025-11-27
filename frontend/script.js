@@ -563,53 +563,49 @@ document.addEventListener('DOMContentLoaded', ()=>{
     chatbotBody.scrollTop = chatbotBody.scrollHeight;
 
     try {
-      // Google Custom Search API
-      const apiKey = 'AIzaSyBeKZn0eOHn4-qar3fc_L8K9daPLxczFGM';
-      const cx = 'b4da9edec49f045b8';
-      const url = `https://www.googleapis.com/customsearch/v1?key=${apiKey}&cx=${cx}&q=${encodeURIComponent(question)}&num=5`;
-
-      const response = await fetch(url);
-      const data = await response.json();
+      // First try server-side chatbot endpoint to avoid exposing API keys
+      const res = await fetch('/api/chatbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question })
+      });
 
       // Remove loading
       chatbotBody.removeChild(loadingMsg);
 
-      if (data.items && data.items.length > 0) {
-        // Add AI response header
-        const aiHeader = document.createElement('p');
-        aiHeader.innerHTML = `<strong>Search Results:</strong>`;
-        chatbotBody.appendChild(aiHeader);
-
-        // Display top 5 results
-        data.items.slice(0, 5).forEach(item => {
-          const resultMsg = document.createElement('div');
-          resultMsg.style.marginBottom = '10px';
-          resultMsg.innerHTML = `
-            <strong><a href="${item.link}" target="_blank">${item.title}</a></strong><br>
-            ${item.snippet}<br>
-            <small>${item.displayLink}</small>
-          `;
-          chatbotBody.appendChild(resultMsg);
-        });
+      if (res.ok) {
+        const data = await res.json();
+        // Server returns { answer, link }
+        const ans = document.createElement('p');
+        ans.innerHTML = `<strong>AI:</strong> ${data.answer || 'Sorry, no answer available.'}`;
+        chatbotBody.appendChild(ans);
+        if (data.link) {
+          const linkEl = document.createElement('p');
+          linkEl.innerHTML = `<a href="${data.link}" target="_blank">Open related resource</a>`;
+          chatbotBody.appendChild(linkEl);
+        }
       } else {
-        // No results
-        const noResultsMsg = document.createElement('p');
-        noResultsMsg.innerHTML = `<strong>No results found.</strong>`;
-        chatbotBody.appendChild(noResultsMsg);
+        // Backend unavailable or misconfigured - fallback to a web search link
+        const fallback = document.createElement('p');
+        fallback.innerHTML = `<strong>AI:</strong> Sorry, the assistant is temporarily unavailable. You can try a web search instead:`;
+        const searchLink = document.createElement('p');
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(question + ' DBT')}`;
+        searchLink.innerHTML = `<a href="${googleUrl}" target="_blank">Search the web for: ${question}</a>`;
+        chatbotBody.appendChild(fallback);
+        chatbotBody.appendChild(searchLink);
       }
 
-      // Scroll to bottom
       chatbotBody.scrollTop = chatbotBody.scrollHeight;
     } catch (error) {
       // Remove loading
-      chatbotBody.removeChild(loadingMsg);
-
-      // Add error message
+      try{ chatbotBody.removeChild(loadingMsg); }catch(e){}
       const errorMsg = document.createElement('p');
-      errorMsg.innerHTML = `<strong>Error:</strong> Unable to perform search. Please try again.`;
+      errorMsg.innerHTML = `<strong>Error:</strong> Unable to reach the assistant. Please check your connection or try again later.`;
       chatbotBody.appendChild(errorMsg);
-
-      // Scroll to bottom
+      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(question + ' DBT')}`;
+      const searchLink = document.createElement('p');
+      searchLink.innerHTML = `<a href="${googleUrl}" target="_blank">Search the web for: ${question}</a>`;
+      chatbotBody.appendChild(searchLink);
       chatbotBody.scrollTop = chatbotBody.scrollHeight;
     }
   }

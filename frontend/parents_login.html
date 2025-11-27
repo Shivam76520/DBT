@@ -1,0 +1,451 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Parent / Guardian Login</title>
+	<style>
+		/* Basic CSS for demo - agar login-parent.css nahi hai */
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+		
+		body {
+			font-family: Arial, sans-serif;
+			background: linear-gradient(135deg, #1e6fb8 0%, #1554a0 100%);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 100vh;
+			padding: 20px;
+		}
+		
+		.login-container {
+			width: 100%;
+			max-width: 450px;
+		}
+		
+		.login-card {
+			background: white;
+			border-radius: 12px;
+			padding: 40px;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+		}
+		
+		.login-header {
+			text-align: center;
+			margin-bottom: 30px;
+		}
+		
+		.govt-logo {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+		
+		.logo-icon {
+			width: 50px;
+			height: 50px;
+			background: #1e6fb8;
+			color: white;
+			border-radius: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 20px;
+		}
+		
+		.main-title {
+			color: #1e6fb8;
+			font-size: 24px;
+			margin-bottom: 5px;
+		}
+		
+		.sub-title {
+			color: #333;
+			font-size: 16px;
+		}
+		
+		.login-title {
+			color: #333;
+			font-size: 22px;
+			margin-top: 20px;
+		}
+		
+		.login-method-toggle {
+			display: flex;
+			background: #f0f8ff;
+			border-radius: 8px;
+			padding: 5px;
+			margin-bottom: 25px;
+		}
+		
+		.method-btn {
+			flex: 1;
+			padding: 12px;
+			border: none;
+			background: transparent;
+			border-radius: 6px;
+			cursor: pointer;
+			font-weight: 600;
+		}
+		
+		.method-btn.active {
+			background: white;
+			color: #1e6fb8;
+			box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+		}
+		
+		.form-group {
+			margin-bottom: 20px;
+		}
+		
+		.form-group label {
+			display: block;
+			margin-bottom: 8px;
+			color: #333;
+			font-weight: 600;
+		}
+		
+		.form-group input {
+			width: 100%;
+			padding: 12px 15px;
+			border: 2px solid #ddd;
+			border-radius: 8px;
+			font-size: 16px;
+		}
+		
+		.form-group input:focus {
+			outline: none;
+			border-color: #1e6fb8;
+		}
+		
+		.captcha-section {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			background: #f9f9f9;
+			padding: 15px;
+			border-radius: 8px;
+			margin: 20px 0;
+		}
+		
+		.captcha-box {
+			flex: 1;
+			background: white;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 6px;
+			font-family: monospace;
+			font-size: 20px;
+			font-weight: bold;
+			text-align: center;
+			letter-spacing: 3px;
+		}
+		
+		.refresh-captcha {
+			background: none;
+			border: none;
+			font-size: 20px;
+			cursor: pointer;
+			padding: 5px;
+		}
+		
+		.actions {
+			display: flex;
+			gap: 12px;
+			margin-top: 25px;
+		}
+		
+		.primary-btn {
+			flex: 1;
+			background: #1e6fb8;
+			color: white;
+			border: none;
+			padding: 15px;
+			border-radius: 8px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+		}
+		
+		.secondary-btn {
+			flex: 1;
+			background: transparent;
+			color: #1e6fb8;
+			border: 2px solid #1e6fb8;
+			padding: 15px;
+			border-radius: 8px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+		}
+		
+		.otp-section {
+			display: none;
+			margin-top: 20px;
+			padding-top: 20px;
+			border-top: 1px solid #eee;
+		}
+		
+		.otp-section.show {
+			display: block;
+		}
+		
+		.remember {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin: 15px 0;
+		}
+		
+		.otp-actions {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-top: 20px;
+		}
+		
+		.secondary-link {
+			color: #1e6fb8;
+			text-decoration: none;
+			font-weight: 600;
+		}
+		
+		.login-footer {
+			text-align: center;
+			margin-top: 30px;
+			padding-top: 20px;
+			border-top: 1px solid #eee;
+			color: #666;
+		}
+		
+		.help-link {
+			color: #1e6fb8;
+			text-decoration: none;
+			font-weight: 600;
+		}
+	</style>
+</head>
+<body>
+	<div class="login-container">
+		<div class="login-card">
+			<!-- Header Section -->
+			<div class="login-header">
+				<div class="govt-logo">
+					<div class="logo-icon">DBT</div>
+					<div class="govt-text">
+						<h1 class="main-title">DBT Portal</h1>
+						<p class="sub-title">Government of India</p>
+					</div>
+				</div>
+				
+				<h2 class="login-title">Parent / Guardian Login</h2>
+			</div>
+
+			<!-- Login Method Toggle -->
+			<div class="login-method-toggle">
+				<button class="method-btn active" id="mobileMethodBtn">Mobile Number</button>
+				<button class="method-btn" id="aadhaarMethodBtn">Aadhaar Number</button>
+			</div>
+
+			<!-- Login Form -->
+			<form id="otpRequestForm" class="form" autocomplete="off">
+				<!-- Mobile Number Input (Default) -->
+				<div class="form-group" id="mobileInputGroup">
+					<label for="identifier">Mobile Number</label>
+					<input id="identifier" name="identifier" placeholder="e.g. 9876543210" required />
+				</div>
+				
+				<!-- Aadhaar Number Input (Hidden by default) -->
+				<div class="form-group" id="aadhaarInputGroup" style="display: none;">
+					<label for="aadhaarNumber">Aadhaar Number</label>
+					<input id="aadhaarNumber" name="aadhaarNumber" placeholder="e.g. 1234 5678 9012" maxlength="14" />
+				</div>
+				
+				<!-- Captcha Section -->
+				<div class="form-group">
+					<label for="captcha">Enter Captcha</label>
+					<input id="captcha" name="captcha" placeholder="Enter the text above" required />
+				</div>
+                
+				<div class="captcha-section">
+					<div class="captcha-box" id="captchaDisplay">A1B2C3</div>
+					<button type="button" class="refresh-captcha" id="refreshCaptcha">↻</button>
+				</div>
+
+				<div class="actions">
+					<button type="button" id="sendOtp" class="primary-btn">Send OTP</button>
+					<button type="button" id="viaAadhaar" class="secondary-btn">Via Aadhaar</button>
+				</div>
+			</form>
+
+			<!-- OTP Section -->
+			<div id="otpSection" class="otp-section">
+				<div class="form-group">
+					<label for="otp">Enter OTP</label>
+					<input id="otp" placeholder="6-digit code sent to your mobile" />
+				</div>
+				<div class="form-group remember">
+					<input type="checkbox" id="rememberDevice" />
+					<label for="rememberDevice">Remember this device</label>
+				</div>
+				<div class="otp-actions">
+					<a class="secondary-link" href="#" id="resendOtp">Resend OTP</a>
+					<button type="button" id="verifyOtp" class="primary-btn">Verify OTP</button>
+				</div>
+			</div>
+
+			<div class="login-footer">
+				Need help? <a class="help-link" href="#" id="howToGetAccount">How to get an account?</a>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// ✅ SIMPLE WORKING VERSION - No API calls for now
+		document.addEventListener('DOMContentLoaded', function() {
+			const sendOtpBtn = document.getElementById('sendOtp');
+			const viaAadhaarBtn = document.getElementById('viaAadhaar');
+			const otpSection = document.getElementById('otpSection');
+			const refreshCaptcha = document.getElementById('refreshCaptcha');
+			const captchaDisplay = document.getElementById('captchaDisplay');
+			const mobileMethodBtn = document.getElementById('mobileMethodBtn');
+			const aadhaarMethodBtn = document.getElementById('aadhaarMethodBtn');
+			const mobileInputGroup = document.getElementById('mobileInputGroup');
+			const aadhaarInputGroup = document.getElementById('aadhaarInputGroup');
+			const identifierInput = document.getElementById('identifier');
+			const aadhaarInput = document.getElementById('aadhaarNumber');
+			
+			let currentMethod = 'mobile';
+			
+			// Generate random captcha
+			function generateCaptcha() {
+				const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+				let captcha = '';
+				for (let i = 0; i < 6; i++) {
+					captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+				}
+				return captcha;
+			}
+			
+			// Set initial captcha
+			captchaDisplay.textContent = generateCaptcha();
+			
+			// Refresh captcha
+			refreshCaptcha.addEventListener('click', function() {
+				captchaDisplay.textContent = generateCaptcha();
+			});
+			
+			// Switch between mobile and Aadhaar methods
+			mobileMethodBtn.addEventListener('click', function() {
+				currentMethod = 'mobile';
+				mobileMethodBtn.classList.add('active');
+				aadhaarMethodBtn.classList.remove('active');
+				mobileInputGroup.style.display = 'block';
+				aadhaarInputGroup.style.display = 'none';
+				viaAadhaarBtn.textContent = 'Via Aadhaar';
+			});
+			
+			aadhaarMethodBtn.addEventListener('click', function() {
+				currentMethod = 'aadhaar';
+				aadhaarMethodBtn.classList.add('active');
+				mobileMethodBtn.classList.remove('active');
+				aadhaarInputGroup.style.display = 'block';
+				mobileInputGroup.style.display = 'none';
+				viaAadhaarBtn.textContent = 'Via Mobile';
+			});
+			
+			// Toggle between mobile and Aadhaar
+			viaAadhaarBtn.addEventListener('click', function(e) {
+				e.preventDefault();
+				if (currentMethod === 'mobile') {
+					aadhaarMethodBtn.click();
+				} else {
+					mobileMethodBtn.click();
+				}
+			});
+			
+			// Format Aadhaar number input
+			aadhaarInput.addEventListener('input', function(e) {
+				let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+				if (value.length > 12) value = value.substring(0, 12);
+				
+				let formattedValue = '';
+				for (let i = 0; i < value.length; i++) {
+					if (i > 0 && i % 4 === 0) formattedValue += ' ';
+					formattedValue += value[i];
+				}
+				e.target.value = formattedValue;
+			});
+			
+			// ✅ SIMPLE DEMO VERSION - No API calls
+			sendOtpBtn.addEventListener('click', function(e) {
+				e.preventDefault();
+				const captchaInput = document.getElementById('captcha');
+				
+				// Validate captcha
+				if (captchaInput.value.trim() !== captchaDisplay.textContent) {
+					alert('Invalid captcha. Please try again.');
+					captchaDisplay.textContent = generateCaptcha();
+					captchaInput.value = '';
+					return;
+				}
+				
+				// Simple validation
+				if (currentMethod === 'mobile') {
+					const mobileValue = identifierInput.value.trim();
+					if (!mobileValue || !/^\d{10}$/.test(mobileValue)) {
+						alert('Please enter a valid 10-digit mobile number');
+						return;
+					}
+				} else {
+					const aadhaarValue = aadhaarInput.value.replace(/\s/g, '');
+					if (!aadhaarValue || !/^\d{12}$/.test(aadhaarValue)) {
+						alert('Please enter a valid 12-digit Aadhaar number');
+						return;
+					}
+				}
+				
+				// Show OTP section with demo OTP
+				otpSection.classList.add('show');
+				const demoOtp = '123456';
+				alert(`DEMO: OTP has been sent! Use this OTP: ${demoOtp}`);
+			});
+			
+			// Verify OTP - Simple demo
+			document.getElementById('verifyOtp').addEventListener('click', function(e) {
+				e.preventDefault();
+				const otpInput = document.getElementById('otp');
+				const otpValue = otpInput.value.trim();
+				
+				if (!otpValue) {
+					alert('Please enter the OTP');
+					return;
+				}
+				
+				// Demo verification - any 6-digit OTP works
+				if (/^\d{6}$/.test(otpValue)) {
+					alert('Login successful! Redirecting to dashboard...');
+					// Redirect to dashboard
+					window.location.href = 'parent_dashboard.html';
+				} else {
+					alert('Please enter a valid 6-digit OTP');
+				}
+			});
+			
+			// Resend OTP - Simple demo
+			document.getElementById('resendOtp').addEventListener('click', function(e) {
+				e.preventDefault();
+				const demoOtp = '654321'; // Different OTP for resend
+				alert(`DEMO: New OTP sent! Use this OTP: ${demoOtp}`);
+			});
+		});
+	</script>
+</body>
+</html>

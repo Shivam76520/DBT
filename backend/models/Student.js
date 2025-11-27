@@ -3,11 +3,8 @@ const mongoose = require('mongoose');
 const StudentSchema = new mongoose.Schema({
   name: String,
   aadhaar: {type:String, unique:true},
-  fatherName: String,
-  fatherAadhaar: String,
-  mobile: String,
-  linkedWithBank: {type:Boolean, default:false},
-  dbtEnabled: {type:Boolean, default:false},
+  collegeId: {type:String, unique:true, sparse:true},
+  password: String,
   schoolId: String
 });
 

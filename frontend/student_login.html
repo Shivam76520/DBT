@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Login</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="css/login.css" />
+  <style>
+    .demo-credentials { 
+      background: #f0f9ff; 
+      border-left: 4px solid #0ea5e9; 
+      padding: 12px; 
+      margin: 12px 0; 
+      border-radius: 6px; 
+      font-size: 13px; 
+    }
+    .demo-credentials strong { color: #0369a1; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-btn">← Back to Home</a>
+  
+  <div class="login-container">
+    <div class="login-card">
+      <div class="card-left">
+        <div class="brand"></div>
+        <p>Students: check DBT status, access learning modules and rewards. Secure login using your Student ID and password.</p>
+        
+        <!-- Demo Credentials Box -->
+        <div class="demo-credentials">
+          <strong>TRUEBENEFIT</strong>
+          
+        </div>
+      </div>
+      
+      <div class="card-right">
+        <div>
+          <h2 class="form-title">Student Login</h2>
+          <div class="form-sub">Use your College ID and password to login.</div>
+        </div>
+
+        <form id="studentLoginForm" class="form" autocomplete="off">
+          <div class="form-group">
+            <label for="studentId">College ID</label>
+            <input id="studentId" name="studentId" placeholder="e.g. XXXXXXXXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="••••••••" />
+          </div>
+
+          <div class="actions">
+            <a class="secondary-link" href="#" id="forgotPassword">Forgot password?</a>
+            <button class="primary-btn floating-cta" type="submit">Sign in</button>
+          </div>
+        </form>
+
+        <div class="login-footer">
+          Don't have an account? 
+          <a class="help-link" href="#" id="howToGetAccount">How to get one</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('studentLoginForm');
+      const studentIdInput = document.getElementById('studentId');
+      const passwordInput = document.getElementById('password');
+      
+      // Demo credentials auto-fill
+      studentIdInput.value = '2408410100057';
+      passwordInput.value = '97929048';
+      
+      loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const submitBtn = loginForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        
+        // Loading state
+        submitBtn.textContent = 'Signing in...';
+        submitBtn.disabled = true;
+        
+        const loginData = {
+          collegeId: studentIdInput.value.trim(),
+          password: passwordInput.value
+        };
+        
+        console.log('🔄 Login attempt:', loginData);
+        
+        // Basic validation
+        if (!loginData.collegeId || !loginData.password) {
+          alert('❌ Please fill all fields');
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+          return;
+        }
+        
+        try {
+          console.log('📡 Making API call to port 5000...');
+          
+          // ✅ PORT 5000 USE KARO
+          const response = await fetch('http://localhost:5000/api/auth/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(loginData)
+          });
+          
+          console.log('📡 Response status:', response.status);
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ Server error:', errorText);
+            throw new Error(`Server error: ${response.status}`);
+          }
+          
+          const result = await response.json();
+          console.log('✅ Login result:', result);
+          
+          if (result.success) {
+            // Success case
+            alert('✅ Login successful! Redirecting to dashboard...');
+            
+            // Save data to localStorage
+            localStorage.setItem('authToken', result.token);
+            localStorage.setItem('collegeId', result.student.collegeId);
+            localStorage.setItem('studentName', result.student.name);
+            
+            console.log('💾 Saved to localStorage');
+            
+            // Redirect after 2 seconds
+            setTimeout(() => {
+              console.log('🚀 Redirecting to dashboard...');
+              window.location.href = 'student_dashboard.html';
+            }, 2000);
+            
+          } else {
+            // Error case
+            alert('❌ ' + (result.error || 'Login failed'));
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+          }
+          
+        } catch (error) {
+          console.error('💥 Network error:', error);
+          alert('🚫 Network error: ' + error.message + '\n\nPlease ensure:\n1. Backend is running on port 5000\n2. Server console shows "Server running"');
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }
+      });
+      
+      // Forgot password handler
+      document.getElementById('forgotPassword').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('📧 Forgot Password?\n\nPlease contact your school admin to reset your password.\n\nUse demo credentials for testing.');
+      });
+      
+      // How to get account
+      document.getElementById('howToGetAccount').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('👤 How to get account?\n\nVisit your school administration office with your Aadhaar card to create your student account.');
+      });
+    });
+  </script>
+</body>
+</html>

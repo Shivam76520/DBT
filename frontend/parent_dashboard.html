@@ -92,33 +92,74 @@
         from { opacity: 0; transform: translateY(6px); }
         to   { opacity: 1; transform: translateY(0px); }
     }
+
+    .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        padding: 10px 14px;
+        margin: 0;
+        font-size: 14px;
+        color: white;
+        background: #005bbb;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        z-index: 1000;
+    }
+
+    .back-btn:hover {
+        background: #004a99;
+    }
+
+    .logout-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 10px 14px;
+        margin: 0;
+        font-size: 14px;
+        color: white;
+        background: #dc3545;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        z-index: 1000;
+        border: none;
+        cursor: pointer;
+    }
+
+    .logout-btn:hover {
+        background: #c82333;
+    }
+
+    .welcome-message {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .welcome-message h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .welcome-message p {
+        margin: 5px 0 0 0;
+        color: #666;
+    }
 </style>
 
 </head>
 <body>
 
     <a href="index.html" class="back-btn">← Back to Home</a>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
 
-<style>
-.back-btn {
-    position: absolute;
-    top: 20px;     /* upar se distance */
-    left: 20px;    /* left side se distance */
-    padding: 10px 14px;
-    margin: 0;
-    font-size: 14px;
-    color: white;
-    background: #005bbb;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: 0.3s;
-    z-index: 1000;
-}
-
-.back-btn:hover {
-    background: #004a99;
-}
-</style>
+    <div class="welcome-message" id="welcomeMessage">
+        <h2>Welcome to Parent Dashboard</h2>
+        <p>Loading your information...</p>
+    </div>
 
 <div class="role-grid">
 
@@ -162,10 +203,87 @@
     <a class="proceed-btn" href="community_impact.html">Proceed →</a>
   </article>
 
-
- 
-
 </div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:3000/api';
+    
+    document.addEventListener('DOMContentLoaded', async function() {
+        // Check authentication
+        try {
+            const response = await fetch(`${API_BASE_URL}/auth/check-auth`, {
+                credentials: 'include'
+            });
+            
+            const data = await response.json();
+            
+            if (!data.isLoggedIn) {
+                // Redirect to login if not authenticated
+                alert('Please login to access the dashboard');
+                window.location.href = 'parents_login.html';
+                return;
+            }
+            
+            // Load dashboard data
+            await loadDashboardData();
+            
+        } catch (error) {
+            console.error('Auth check error:', error);
+            alert('Authentication check failed');
+            window.location.href = 'parents_login.html';
+        }
+        
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Logged out successfully');
+                    window.location.href = 'parents_login.html';
+                } else {
+                    alert('Logout failed');
+                }
+                
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Logout failed');
+            }
+        });
+    });
+    
+    async function loadDashboardData() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/parent/dashboard`, {
+                credentials: 'include'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                const welcomeMessage = document.getElementById('welcomeMessage');
+                welcomeMessage.innerHTML = `
+                    <h2>Welcome, ${data.data.parent.name}!</h2>
+                    <p>Logged in via ${data.data.parent.loginMethod === 'aadhaar' ? 'Aadhaar' : 'Mobile'}</p>
+                `;
+                
+                // You can use the dashboard data to populate other sections
+                console.log('Dashboard data:', data.data);
+            } else {
+                alert('Failed to load dashboard data');
+            }
+            
+        } catch (error) {
+            console.error('Dashboard data error:', error);
+            alert('Failed to load dashboard data');
+        }
+    }
+</script>
 
 </body>
 </html>

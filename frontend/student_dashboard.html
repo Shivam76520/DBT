@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DBT Card</title>
-
+<title>DBT Student Dashboard</title>
 <style>
     body {
         font-family: Arial, sans-serif;
@@ -21,7 +20,6 @@
         margin-top: 60px;
     }
 
-    /* #### CARD #### */
     .role-card {
         background: #ffffff;
         padding: 20px;
@@ -40,7 +38,6 @@
         border-top: 5px solid #005bbb;
     }
 
-    /* ICON STYLE LIKE IMAGE */
     .role-badge {
         font-size: 45px;
         margin-bottom: 10px;
@@ -53,7 +50,6 @@
         100% { transform: translateY(0px); }
     }
 
-    /* TITLE */
     .role-card h3 {
         margin: 0;
         font-size: 20px;
@@ -62,7 +58,6 @@
         animation: fadeSlide 1.2s ease;
     }
 
-    /* DESCRIPTION */
     .role-card p {
         margin-top: 8px;
         color: #444;
@@ -71,7 +66,6 @@
         animation: fadeSlide 1.4s ease;
     }
 
-    /* BUTTON */
     .proceed-btn {
         display: inline-block;
         margin-top: 15px;
@@ -92,85 +86,126 @@
         from { opacity: 0; transform: translateY(6px); }
         to   { opacity: 1; transform: translateY(0px); }
     }
-</style>
 
+    .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        padding: 10px 14px;
+        margin: 0;
+        font-size: 14px;
+        color: white;
+        background: #005bbb;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        z-index: 1000;
+    }
+
+    .back-btn:hover {
+        background: #004a99;
+    }
+
+    .user-info {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        font-size: 14px;
+    }
+</style>
 </head>
 <body>
 
-    <a href="index.html" class="back-btn">← Back to Home</a>
-
-<style>
-.back-btn {
-    position: absolute;
-    top: 20px;     /* upar se distance */
-    left: 20px;    /* left side se distance */
-    padding: 10px 14px;
-    margin: 0;
-    font-size: 14px;
-    color: white;
-    background: #005bbb;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: 0.3s;
-    z-index: 1000;
-}
-
-.back-btn:hover {
-    background: #004a99;
-}
-</style>
+    <a href="index.html" class="back-btn">← Logout</a>
+    
+    <div class="user-info">
+        Welcome, <span id="userName">Student</span> 
+        (<span id="userId">ID</span>)
+    </div>
 
 <div class="role-grid">
-
   <!-- DBT Card -->
-  <article class="role-card student" onclick="location.href='student-login.html'">
+  <article class="role-card student" onclick="location.href='dbt-status.html'">
     <div class="role-badge">🎓</div>
     <h3>DBT Status Card</h3>
     <p>Displays DBT status with color indicators.</p>
-    <a class="proceed-btn" href="student-lin.html">Proceed →</a>
+    <a class="proceed-btn" href="dbt-status.html">Proceed →</a>
   </article>
 
-
-<article class="role-card student" onclick="location.href='gamified_zone.html'">
-    <div class="role-badge">🎓</div>
+  <article class="role-card student" onclick="location.href='gamified_zone.html'">
+    <div class="role-badge">🎮</div>
     <h3>Gamified Zone</h3>
-    <p>Quizzes, leaderboard,and badges for engagement</p>
+    <p>Quizzes, leaderboard, and badges for engagement</p>
     <a class="proceed-btn" href="gamified_zone.html">Proceed →</a>
   </article>
 
-
-<article class="role-card student" onclick="location.href=''">
-    <div class="role-badge">🎓</div>
+  <article class="role-card student" onclick="location.href='raise_issue.html'">
+    <div class="role-badge">📝</div>
     <h3>Raise Issue</h3>
     <p>Submit DBT mismatch complaints</p>
     <a class="proceed-btn" href="raise_issue.html">Proceed →</a>
   </article>
 
-<article class="role-card student" onclick="location.href='student-login.html'">
-    <div class="role-badge">🎓</div>
+  <article class="role-card student" onclick="location.href='ambassador.html'">
+    <div class="role-badge">🌟</div>
     <h3>Student Ambassador</h3>
     <p>Spreading Awareness about DBT linked account</p>
-    <a class="proceed-btn" href="student-login.html">Proceed →</a>
+    <a class="proceed-btn" href="ambassador.html">Proceed →</a>
   </article>
 
-
-  <article class="role-card student" onclick="location.href='student-login.html'">
-    <div class="role-badge">🎓</div>
+  <article class="role-card student" onclick="location.href='learning_zone.html'">
+    <div class="role-badge">📚</div>
     <h3>Learning Zone</h3>
     <p>Infographics, explainers, and voice guides</p>
-    <a class="proceed-btn" href="student-login.html">Proceed →</a>
+    <a class="proceed-btn" href="learning_zone.html">Proceed →</a>
   </article>
 
-<article class="role-card student" onclick="location.href='student-login.html'">
-    <div class="role-badge">🎓</div>
+  <article class="role-card student" onclick="location.href='parent_share.html'">
+    <div class="role-badge">📱</div>
     <h3>Parent Share</h3>
     <p>One-tap WhatsApp sharing of DBT status</p>
-    <a class="proceed-btn" href="student-login.html">Proceed →</a>
+    <a class="proceed-btn" href="parent_share.html">Proceed →</a>
   </article>
-
-
-
 </div>
+
+<script>
+// Simple authentication check
+document.addEventListener('DOMContentLoaded', function() {
+  const token = localStorage.getItem('authToken');
+  const collegeId = localStorage.getItem('collegeId');
+  const studentName = localStorage.getItem('studentName');
+  
+  console.log('🔍 Checking authentication...');
+  console.log('Token:', token ? 'Present' : 'Missing');
+  console.log('College ID:', collegeId);
+  console.log('Student Name:', studentName);
+  
+  if (!token || !collegeId) {
+    console.log('❌ Not authenticated - redirecting to login');
+    alert('Please login first');
+    window.location.href = 'student_login.html';
+    return;
+  }
+  
+  // Show user info
+  document.getElementById('userName').textContent = studentName || 'Student';
+  document.getElementById('userId').textContent = collegeId;
+  
+  console.log('✅ Authentication successful');
+});
+
+// Logout functionality
+document.querySelector('.back-btn').addEventListener('click', function(e) {
+  e.preventDefault();
+  console.log('🚪 Logging out...');
+  localStorage.clear();
+  window.location.href = 'index.html';
+});
+</script>
 
 </body>
 </html>

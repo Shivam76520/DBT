@@ -201,7 +201,7 @@ box-shadow:0 2px 6px rgba(2,6,23,0.12);
 }
 
 
-/* inner container to limit width yet stretch nav items evenly across full strap */
+/*inner container to limit width yet stretch nav items evenly across full strap */
 .strap{
 background:linear-gradient(90deg,#1e6fb8,#1554a0);
 }
@@ -214,14 +214,14 @@ gap:var(--gap);
 padding:8px 16px;
 }
 
-/* .full-card {
+/*.full-card {
   width: 100%;
   background: white;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 4px 15px rgba(0,0,0,0.1);
   margin: 20px 0;
-} */
+}*/
  .full-card {
   width: 100%;
   background: white;

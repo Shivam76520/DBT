@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Test Parent Login</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; }
+        .box { border: 1px solid #ccc; padding: 20px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f0f0f0; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Test Parent Login Flow</h1>
+    
+    <div class="box">
+        <h3>Step 1: Request OTP</h3>
+        <p>Mobile: 9792904832</p>
+        <button onclick="testRequestOtp()">Test Request OTP</button>
+        <pre id="step1-result"></pre>
+    </div>
+
+    <div class="box">
+        <h3>Step 2: Verify OTP</h3>
+        <p>OTP: 998469 (Demo)</p>
+        <button onclick="testVerifyOtp()">Test Verify OTP</button>
+        <pre id="step2-result"></pre>
+    </div>
+
+    <div class="box">
+        <h3>Step 3: Test Student Login</h3>
+        <p>College ID: 2408410100057</p>
+        <p>Password: 97929048</p>
+        <button onclick="testStudentLogin()">Test Student Login</button>
+        <pre id="step3-result"></pre>
+    </div>
+
+    <script>
+        const apiUrl = 'http://127.0.0.1:4000';
+        let sessionId = null;
+
+        async function testRequestOtp() {
+            const elem = document.getElementById('step1-result');
+            try {
+                const res = await fetch(`${apiUrl}/api/auth/request-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier: '9792904832', role: 'parent' })
+                });
+                const data = await res.json();
+                sessionId = data.sessionId;
+                elem.innerHTML = '<span class="success">✓ Success</span>\n' + JSON.stringify(data, null, 2);
+            } catch(err) {
+                elem.innerHTML = '<span class="error">✗ Error: ' + err.message + '</span>';
+            }
+        }
+
+        async function testVerifyOtp() {
+            const elem = document.getElementById('step2-result');
+            if (!sessionId) {
+                elem.innerHTML = '<span class="error">✗ Session ID not set. Run Step 1 first.</span>';
+                return;
+            }
+            try {
+                const res = await fetch(`${apiUrl}/api/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId, code: '998469' })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    elem.innerHTML = '<span class="success">✓ Success - Token saved to localStorage</span>\n' + JSON.stringify(data, null, 2);
+                } else {
+                    elem.innerHTML = '<span class="error">✗ Error: ' + data.error + '</span>\n' + JSON.stringify(data, null, 2);
+                }
+            } catch(err) {
+                elem.innerHTML = '<span class="error">✗ Error: ' + err.message + '</span>';
+            }
+        }
+
+        async function testStudentLogin() {
+            const elem = document.getElementById('step3-result');
+            try {
+                const res = await fetch(`${apiUrl}/api/auth/login-student`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ studentId: '2408410100057', password: '97929048' })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    elem.innerHTML = '<span class="success">✓ Success - Token saved to localStorage</span>\n' + JSON.stringify(data, null, 2);
+                } else {
+                    elem.innerHTML = '<span class="error">✗ Error: ' + data.error + '</span>\n' + JSON.stringify(data, null, 2);
+                }
+            } catch(err) {
+                elem.innerHTML = '<span class="error">✗ Error: ' + err.message + '</span>';
+            }
+        }
+
+        // Auto-test all on load
+        window.onload = async () => {
+            await testRequestOtp();
+            await new Promise(r => setTimeout(r, 500));
+            await testVerifyOtp();
+            await new Promise(r => setTimeout(r, 500));
+            await testStudentLogin();
+        };
+    </script>
+</body>
+</html>

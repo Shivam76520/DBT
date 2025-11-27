@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volunteer / Citizen Login</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="card-left">
+        <div class="brand">
+          <div class="logo">DBT</div>
+          <h3>DBT Portal</h3>
+        </div>
+        <p>Volunteers & Citizens: help your community by verifying Aadhaar-linked records. Secure OTP login with Aadhaar-linked mobile.</p>
+      </div>
+      <div class="card-right">
+        <div>
+          <h2 class="form-title">Volunteer / Citizen Login</h2>
+          <div class="form-sub">Login using Aadhaar number and OTP sent to your registered mobile.</div>
+        </div>
+
+        <form id="otpRequestForm" class="form" autocomplete="off">
+          <div class="form-group">
+            <label for="identifier">Aadhaar Number</label>
+            <input id="identifier" name="identifier" placeholder="Enter Aadhaar" required />
+          </div>
+          <div class="actions">
+            <div class="or-divider small-muted">OTP will be sent to your registered mobile</div>
+            <button id="sendOtp" class="primary-btn floating-cta">Send OTP</button>
+          </div>
+        </form>
+
+        <div id="otpSection" class="otp-section" style="display:none">
+          <div class="form-group">
+            <label for="otp">Enter OTP</label>
+            <input id="otp" placeholder="6-digit code" />
+          </div>
+          <div class="form-group remember">
+            <input type="checkbox" id="rememberDevice" /> <label for="rememberDevice">Remember this device</label>
+          </div>
+          <div class="actions">
+            <a class="secondary-link" href="#" id="resendOtp">Resend</a>
+            <button id="verifyOtp" class="primary-btn floating-cta">Verify OTP</button>
+          </div>
+        </div>
+
+        <div class="login-footer">Need help? <a class="help-link" href="#" id="howToGetAccount">How to get an account?</a></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/role-login.js"></script>
+  <script>initRoleLogin({ role: 'volunteer' });</script>
+</body>
+</html>

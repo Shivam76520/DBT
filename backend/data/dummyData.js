@@ -16,10 +16,13 @@ async function seed(){
   await mongoose.connection.db.dropDatabase();
 
   const students = await Student.create([
-    {name:'Asha Sharma', aadhaar:'111122223333', fatherName:'Ramesh Sharma', fatherAadhaar:'999988887777', mobile:'9000000001', linkedWithBank:true, dbtEnabled:true, schoolId:'SCH1'},
-    {name:'Rahul Gupta', aadhaar:'222233334444', fatherName:'Suresh Gupta', fatherAadhaar:'888877776666', mobile:'9000000002', linkedWithBank:true, dbtEnabled:false, schoolId:'SCH1'},
-    {name:'Meena Patil', aadhaar:'333344445555', fatherName:'Vijay Patil', fatherAadhaar:'777766665555', mobile:'9000000003', linkedWithBank:false, dbtEnabled:false, schoolId:'SCH2'}
-  ]);
+    {name:'Shivam Upadhyay', collegeId:'2408410100057', password:'97929048', aadhaar:'836050061335'},
+     {name:'Aakarshika Tiwari', collegeId:'2408410100076', password:'97929047', aadhaar:'836050061336'},
+      {name:'Vaishnavi', collegeId:'2408410100068', password:'97929046', aadhaar:'836050061337'},
+       {name:'Raunak', collegeId:'2408410100044', password:'97929045', aadhaar:'836050061338'},
+        {name:'Akash kumar pandey', collegeId:'2408410100023', password:'97929044', aadhaar:'836050061339'},
+         {name:'Ambika', collegeId:'2408410100022', password:'97929043', aadhaar:'836050061330'}]);
+         
 
   const parents = await Parent.create([
     {name:'Ramesh Sharma', aadhaar:'999988887777', mobile:'9000000011', children:[students[0]._id]},
