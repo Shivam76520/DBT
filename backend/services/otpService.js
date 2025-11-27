@@ -1,102 +1,48 @@
-const OTP = require('../models/OTP');
-const Parent = require('../models/Parent');
+const nodemailer = require('nodemailer');
 
 class OTPService {
-  // Generate random 6-digit OTP
-  static generateOTP() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-  }
-
-  // Create OTP record
-  static async createOTP(mobileNumber, purpose = 'login') {
-    // Clean mobile number
-    const cleanMobile = mobileNumber.replace(/\D/g, '');
-    
-    // Delete any existing OTPs for this mobile
-    await OTP.deleteMany({ mobileNumber: cleanMobile });
-    
-    const otp = this.generateOTP();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    
-    const otpRecord = new OTP({
-      mobileNumber: cleanMobile,
-      otp,
-      purpose,
-      expiresAt
-    });
-    
-    await otpRecord.save();
-    
-    // In production, integrate with SMS gateway here
-    console.log(`OTP for ${cleanMobile}: ${otp}`);
-    
-    return otp;
-  }
-
-  // Verify OTP
-  static async verifyOTP(mobileNumber, enteredOTP) {
-    const cleanMobile = mobileNumber.replace(/\D/g, '');
-    
-    const otpRecord = await OTP.findOne({
-      mobileNumber: cleanMobile,
-      isUsed: false,
-      expiresAt: { $gt: new Date() }
-    });
-    
-    if (!otpRecord) {
-      throw new Error('OTP not found or expired');
-    }
-    
-    if (otpRecord.attempts >= 3) {
-      throw new Error('Too many failed attempts');
-    }
-    
-    if (otpRecord.otp !== enteredOTP) {
-      otpRecord.attempts += 1;
-      await otpRecord.save();
-      throw new Error('Invalid OTP');
-    }
-    
-    // Mark OTP as used
-    otpRecord.isUsed = true;
-    await otpRecord.save();
-    
-    return true;
-  }
-
-  // Find or create parent by mobile/aadhaar
-  static async findOrCreateParent(identifier, isAadhaar = false) {
-    let parent;
-    
-    if (isAadhaar) {
-      const cleanAadhaar = identifier.replace(/\s/g, '');
-      parent = await Parent.findOne({ aadhaarNumber: cleanAadhaar });
-      
-      if (!parent) {
-        // In real scenario, you might want to verify Aadhaar with UIDAI API
-        parent = new Parent({
-          aadhaarNumber: cleanAadhaar,
-          name: 'Parent User', // This would come from Aadhaar verification
-          children: [] // Would be populated from actual data
+    constructor() {
+        this.transporter = nodemailer.createTransporter({
+            service: process.env.EMAIL_SERVICE,
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
         });
-        await parent.save();
-      }
-    } else {
-      const cleanMobile = identifier.replace(/\D/g, '');
-      parent = await Parent.findOne({ mobileNumber: cleanMobile });
-      
-      if (!parent) {
-        parent = new Parent({
-          mobileNumber: cleanMobile,
-          name: 'Parent User',
-          children: []
-        });
-        await parent.save();
-      }
     }
-    
-    return parent;
-  }
+
+    async sendOTPEmail(email, otp) {
+        try {
+            const mailOptions = {
+                from: process.env.EMAIL_USER,
+                to: email,
+                subject: 'DBT Portal - OTP Verification',
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                        <h2 style="color: #005bbb;">DBT Portal Verification</h2>
+                        <p>Your OTP for login is:</p>
+                        <div style="background: #f5f7fa; padding: 20px; text-align: center; font-size: 32px; letter-spacing: 10px; font-weight: bold; color: #005bbb;">
+                            ${otp}
+                        </div>
+                        <p>This OTP is valid for 10 minutes.</p>
+                        <p style="color: #666; font-size: 12px;">If you didn't request this OTP, please ignore this email.</p>
+                    </div>
+                `
+            };
+
+            await this.transporter.sendMail(mailOptions);
+            return true;
+        } catch (error) {
+            console.error('Email sending error:', error);
+            return false;
+        }
+    }
+
+    async sendOTPSMS(phone, otp) {
+        // Implement SMS service using Twilio or other provider
+        console.log(`SMS OTP ${otp} sent to ${phone}`);
+        return true; // Demo implementation
+    }
 }
 
-module.exports = OTPService;
+module.exports = new OTPService();

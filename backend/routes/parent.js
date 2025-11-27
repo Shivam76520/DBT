@@ -1,86 +1,60 @@
 const express = require('express');
 const router = express.Router();
-const Parent = require('../models/Parent');
 
-// Middleware to check authentication
-const requireAuth = (req, res, next) => {
-  if (!req.session.isLoggedIn) {
-    return res.status(401).json({
-      success: false,
-      message: 'Authentication required'
-    });
-  }
-  next();
-};
+// Mock parent data
+const parents = [
+    {
+        mobile: '9792904832',
+        aadhaar: '836050061335',
+        name: 'Shivam Upadhyay Parent',
+        children: [
+            {
+                collegeId: '2408410100057',
+                name: 'Shivam Upadhyay',
+                course: 'B.Tech Computer Science',
+                dbtStatus: 'Active'
+            }
+        ]
+    }
+];
 
-// Get parent dashboard data
-router.get('/dashboard', requireAuth, async (req, res) => {
-  try {
-    const parent = await Parent.findById(req.session.parentId);
+// Get parent dashboard
+router.get('/dashboard', (req, res) => {
+    const token = req.headers.authorization?.replace('Bearer ', '');
     
-    if (!parent) {
-      return res.status(404).json({
-        success: false,
-        message: 'Parent not found'
-      });
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            error: 'Authentication required'
+        });
     }
     
-    // Mock dashboard data - in real app, this would come from your database
-    const dashboardData = {
-      parent: {
-        name: parent.name,
-        mobileNumber: parent.mobileNumber,
-        aadhaarNumber: parent.aadhaarNumber,
-        loginMethod: req.session.loginMethod
-      },
-      familyOverview: {
-        totalChildren: parent.children.length,
-        activeBenefits: 3,
-        pendingApplications: 1,
-        totalAmountReceived: 15000
-      },
-      recentActivities: [
-        {
-          id: 1,
-          action: 'Scholarship Applied',
-          date: '2024-01-15',
-          status: 'Approved'
-        },
-        {
-          id: 2,
-          action: 'Fee Reimbursement',
-          date: '2024-01-10',
-          status: 'Pending'
-        }
-      ],
-      children: parent.children.length > 0 ? parent.children : [
-        {
-          name: 'Rahul Kumar',
-          age: 14,
-          school: 'Delhi Public School',
-          class: '9th Grade'
-        },
-        {
-          name: 'Priya Kumar',
-          age: 12,
-          school: 'Kendriya Vidyalaya',
-          class: '7th Grade'
-        }
-      ]
-    };
+    const parent = parents[0]; // Demo
     
     res.json({
-      success: true,
-      data: dashboardData
+        success: true,
+        data: {
+            parent: {
+                name: parent.name,
+                loginMethod: 'mobile',
+                childrenCount: parent.children.length
+            },
+            familyOverview: {
+                totalChildren: parent.children.length,
+                activeDBT: parent.children.filter(c => c.dbtStatus === 'Active').length,
+                pendingVerification: 0,
+                totalBenefits: 15000
+            },
+            recentActivity: [
+                {
+                    child: 'Shivam Upadhyay',
+                    action: 'DBT Received',
+                    date: '2024-01-15',
+                    amount: 15000
+                }
+            ]
+        }
     });
-    
-  } catch (error) {
-    console.error('Dashboard error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to load dashboard'
-    });
-  }
 });
 
 module.exports = router;

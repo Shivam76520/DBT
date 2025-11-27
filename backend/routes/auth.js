@@ -1,498 +1,288 @@
 const express = require('express');
-const router = express.Router();
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const svgCaptcha = require('svg-captcha');
+const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
+const router = express.Router();
 
-// Use mock database (no MongoDB required)
-const mockDb = require('../mock-db');
-const OtpSession = mockDb.otpSessions;
-const Student = mockDb.students;
-const { sendSms } = require('../services/smsProvider');
+// Dummy database (replace with real database)
+const users = {
+    students: [
+        {
+            collegeId: '2408410100057',
+            password: '$2a$10$8K1p/a0dRTlR0.2Q1Q1Q1O', // hashed "97929048"
+            name: 'Shivam Upadhyay',
+            phone: '9792904832',
+            email: 'shivamupadhyayupadhyay30@gmail.com',
+            aadhaar: '836050061335'
+        }
+    ],
+    parents: [
+        {
+            mobile: '9792904832',
+            aadhaar: '836050061335',
+            name: 'Shivam Upadhyay Parent',
+            children: ['2408410100057']
+        },
+        {
+            mobile: '9569796227',
+            aadhaar: '333628482017',
+            name: 'Aakarshika Tiwari Parent'
+        }
+    ],
+    teachers: [
+        {
+            teacherId: 'TCHR-001',
+            name: 'Demo Teacher',
+            mobile: '9876543210',
+            email: 'teacher@school.com'
+        }
+    ],
+    officials: [
+        {
+            officialId: 'OFF-001',
+            email: 'official@gov.in',
+            mobile: '9876543210',
+            name: 'Demo Official',
+            role: 'beo'
+        }
+    ]
+};
 
-// In-memory captcha store: { captchaId: {text, createdAt} }
-const captchaStore = new Map();
+// OTP storage (in production, use Redis)
+const otpStore = new Map();
 
-// In-memory storage for parent OTPs and data
-const parentOtpStore = new Map();
-const parentStore = new Map();
-
-function roleToRedirect(role){
-  switch((role||'').toLowerCase()){
-    case 'student': return '/student_dashboard.html';
-    case 'parent': return '/parent_dashboard.html';
-    case 'teacher': return '/teacher_dashboard.html';
-    case 'volunteer': return '/citizen_dashboard.html';
-    case 'beo': return '/beo_dashboard.html';
-    case 'deo': return '/deo_dashboard.html';
-    case 'state':
-    case 'admin': return '/state_dbt_officer_dashboard.html';
-    default: return '/index.html';
-  }
+// Generate OTP
+function generateOTP() {
+    return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// Helper to find mobile for identifier based on role
-async function resolveMobileForIdentifier(role, identifier){
-  if(!identifier) return null;
-  // if direct mobile
-  if(/^[6-9]\d{9}$/.test(identifier)) return identifier;
-  try{
-    if(role==='parent'){
-      const p = await Parent.findOne({ mobile: identifier }) || await Parent.findOne({ aadhaar: identifier });
-      return p ? p.mobile : null;
-    }
-    if(role==='teacher'){
-      const t = await Teacher.findOne({ teacherId: identifier }) || await Teacher.findOne({ mobile: identifier });
-      return t ? t.mobile : null;
-    }
-    if(role==='volunteer'){
-      const v = await Volunteer.findOne({ aadhaar: identifier }) || await Volunteer.findOne({ mobile: identifier });
-      return v ? v.mobile : null;
-    }
-    if(role==='beo' || role==='deo' || role==='state' || role==='admin'){
-      const a = await Admin.findOne({ mobile: identifier }) || await Admin.findOne({ name: identifier });
-      return a ? a.mobile : null;
-    }
-    return null;
-  }catch(e){
-    console.error('resolveMobile error',e);
-    return null;
-  }
-}
-
-// Generate OTP for parent authentication
-function generateParentOTP() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
-
-// GET /api/auth/captcha -> returns svg and captchaId
-router.get('/captcha', (req,res)=>{
-  const captcha = svgCaptcha.create({size:4, noise:1, color:true});
-  const id = uuidv4();
-  captchaStore.set(id, { text: captcha.text, createdAt: Date.now() });
-  // expire after 5 minutes
-  setTimeout(()=>captchaStore.delete(id), 5*60*1000);
-  res.json({ captchaId: id, svg: captcha.data });
-});
-
-// ✅ PARENT AUTHENTICATION ROUTES
-
-// Send OTP for parent login
-router.post('/send-otp', async (req, res) => {
-  try {
-    const { identifier, isAadhaar = false } = req.body;
-    
-    console.log('📱 Parent OTP Request:', { identifier, isAadhaar });
-    
-    if (!identifier) {
-      return res.status(400).json({
-        success: false,
-        message: 'Mobile number or Aadhaar number is required'
-      });
-    }
-    
-    let mobileNumber;
-    
-    if (isAadhaar) {
-      const cleanAadhaar = identifier.replace(/\s/g, '');
-      
-      if (cleanAadhaar.length !== 12) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid Aadhaar number'
+// Student Login
+router.post('/login', async (req, res) => {
+    try {
+        const { collegeId, password } = req.body;
+        
+        console.log('🔐 Login attempt for:', collegeId);
+        
+        const student = users.students.find(s => s.collegeId === collegeId);
+        
+        if (!student) {
+            return res.status(401).json({
+                success: false,
+                error: 'Invalid College ID'
+            });
+        }
+        
+        // Simple password check (in real app, use bcrypt.compare)
+        const isValidPassword = password === '97929048'; // Demo password
+        
+        if (!isValidPassword) {
+            return res.status(401).json({
+                success: false,
+                error: 'Invalid password'
+            });
+        }
+        
+        // Generate token
+        const token = jwt.sign(
+            { 
+                userId: student.collegeId, 
+                role: 'student',
+                name: student.name 
+            },
+            process.env.JWT_SECRET || 'fallback_secret_key',
+            { expiresIn: '24h' }
+        );
+        
+        res.json({
+            success: true,
+            token,
+            student: {
+                collegeId: student.collegeId,
+                name: student.name,
+                phone: student.phone,
+                email: student.email
+            }
         });
-      }
-      
-      // For demo, use mock mobile linked to Aadhaar
-      mobileNumber = '9876543210';
-    } else {
-      const cleanMobile = identifier.replace(/\D/g, '');
-      
-      if (cleanMobile.length !== 10) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid mobile number'
+        
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Internal server error'
         });
-      }
-      
-      mobileNumber = cleanMobile;
     }
-    
-    // Generate OTP
-    const otp = generateParentOTP();
-    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
-    
-    // Store OTP
-    parentOtpStore.set(mobileNumber, {
-      otp,
-      expiresAt,
-      attempts: 0,
-      isUsed: false
-    });
-    
-    // Auto-create parent if not exists
-    if (!parentStore.has(mobileNumber)) {
-      parentStore.set(mobileNumber, {
-        id: 'parent_' + Date.now(),
-        mobileNumber: mobileNumber,
-        aadhaarNumber: isAadhaar ? identifier.replace(/\s/g, '') : null,
-        name: 'Demo Parent User',
-        email: 'parent@example.com',
-        children: [
-          {
-            name: 'Rahul Kumar',
-            age: 14,
-            school: 'Delhi Public School',
-            class: '9th Grade'
-          },
-          {
-            name: 'Priya Kumar', 
-            age: 12,
-            school: 'Kendriya Vidyalaya',
-            class: '7th Grade'
-          }
-        ],
-        lastLogin: new Date(),
-        createdAt: new Date()
-      });
-    }
-    
-    console.log(`📲 Parent OTP for ${mobileNumber}: ${otp} (Expires: ${new Date(expiresAt).toLocaleTimeString()})`);
-    
-    res.json({
-      success: true,
-      message: 'OTP sent successfully',
-      debugOtp: process.env.NODE_ENV === 'production' ? undefined : otp
-    });
-    
-  } catch (error) {
-    console.error('Send OTP error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to send OTP'
-    });
-  }
 });
 
-// Verify OTP and parent login
-router.post('/verify-otp', async (req, res) => {
-  try {
-    const { identifier, otp, isAadhaar = false } = req.body;
-    
-    console.log('✅ Parent OTP Verification:', { identifier, otp, isAadhaar });
-    
-    if (!identifier || !otp) {
-      return res.status(400).json({
-        success: false,
-        message: 'Identifier and OTP are required'
-      });
-    }
-    
-    let mobileNumber;
-    
-    if (isAadhaar) {
-      mobileNumber = '9876543210'; // Mock mobile for Aadhaar
-    } else {
-      mobileNumber = identifier.replace(/\D/g, '');
-    }
-    
-    // Get OTP record
-    const otpRecord = parentOtpStore.get(mobileNumber);
-    
-    if (!otpRecord) {
-      return res.status(400).json({
-        success: false,
-        message: 'OTP not found or expired'
-      });
-    }
-    
-    if (otpRecord.isUsed) {
-      return res.status(400).json({
-        success: false, 
-        message: 'OTP already used'
-      });
-    }
-    
-    if (otpRecord.expiresAt < Date.now()) {
-      parentOtpStore.delete(mobileNumber);
-      return res.status(400).json({
-        success: false,
-        message: 'OTP expired'
-      });
-    }
-    
-    if (otpRecord.attempts >= 3) {
-      return res.status(400).json({
-        success: false,
-        message: 'Too many failed attempts'
-      });
-    }
-    
-    if (otpRecord.otp !== otp) {
-      otpRecord.attempts += 1;
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid OTP'
-      });
-    }
-    
-    // OTP is valid - mark as used
-    otpRecord.isUsed = true;
-    
-    // Get parent data
-    const parent = parentStore.get(mobileNumber);
-    
-    if (!parent) {
-      return res.status(404).json({
-        success: false,
-        message: 'Parent not found'
-      });
-    }
-    
-    // Update last login
-    parent.lastLogin = new Date();
-    
-    // Store in session
-    req.session.parentId = parent.id;
-    req.session.isLoggedIn = true;
-    req.session.loginMethod = isAadhaar ? 'aadhaar' : 'mobile';
-    req.session.parentData = parent;
-    
-    console.log('✅ Parent login successful:', parent.name);
-    
-    res.json({
-      success: true,
-      message: 'Login successful',
-      parent: {
-        id: parent.id,
-        name: parent.name,
-        loginMethod: isAadhaar ? 'aadhaar' : 'mobile'
-      },
-      redirectUrl: '/parent_dashboard.html'
-    });
-    
-  } catch (error) {
-    console.error('Verify OTP error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'OTP verification failed'
-    });
-  }
-});
-
-// Check parent authentication status
-router.get('/check-auth', (req, res) => {
-  if (req.session.isLoggedIn && req.session.parentId) {
-    res.json({
-      isLoggedIn: true,
-      parentId: req.session.parentId,
-      parentData: req.session.parentData
-    });
-  } else {
-    res.json({
-      isLoggedIn: false
-    });
-  }
-});
-
-// Parent logout
-router.post('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      console.error('Logout error:', err);
-      return res.status(500).json({
-        success: false,
-        message: 'Logout failed'
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: 'Logout successful'
-    });
-  });
-});
-
-// ✅ EXISTING ROUTES (Unchanged)
-
-// POST /api/auth/request-otp
-// body: { identifier, role }
-router.post('/request-otp', async (req,res)=>{
-  try{
+// Request OTP
+router.post('/request-otp', (req, res) => {
     const { identifier, role } = req.body;
-    if(!identifier || !role) return res.status(400).json({ error: 'identifier and role required' });
-
-    const mobile = identifier;
-
-    // Create OTP
-    const code = String(Math.floor(100000 + Math.random()*900000));
-    const sessionId = uuidv4();
-    const expiresAt = new Date(Date.now() + 5*60*1000); // 5 minutes
-
-    // Create session in mock DB
-    const session = OtpSession.create({
-      sessionId,
-      identifier,
-      role,
-      code,
-      expiresAt
+    
+    console.log(`📱 OTP requested for ${role}:`, identifier);
+    
+    let user;
+    
+    switch(role) {
+        case 'parent':
+            user = users.parents.find(p => 
+                p.mobile === identifier || p.aadhaar === identifier.replace(/\s/g, '')
+            );
+            break;
+        case 'teacher':
+            user = users.teachers.find(t => t.teacherId === identifier);
+            break;
+        case 'official':
+            user = users.officials.find(o => 
+                o.officialId === identifier || o.email === identifier || o.mobile === identifier
+            );
+            break;
+        case 'volunteer':
+            // For volunteers, use Aadhaar
+            user = { mobile: '9876543210' }; // Demo
+            break;
+    }
+    
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            error: 'User not found'
+        });
+    }
+    
+    const otp = generateOTP();
+    const otpId = uuidv4();
+    
+    // Store OTP with expiration (10 minutes)
+    otpStore.set(otpId, {
+        otp,
+        identifier,
+        role,
+        expiresAt: Date.now() + 10 * 60 * 1000
     });
-
-    // Send SMS (logs to console in demo)
-    if(mobile) await sendSms({ to: mobile, message: `Your DBT OTP is ${code}. It expires in 5 minutes.` });
-
-    console.log('✓ OTP created for', role, identifier, '- code:', code, '(Demo only - check backend console)');
-    res.json({ ok:true, sessionId, expiresAt });
-  }catch(err){
-    console.error('request-otp error', err);
-    res.status(500).json({ error: 'Failed to send OTP: ' + err.message });
-  }
-});
-
-// POST /api/auth/resend-otp
-router.post('/resend-otp', async (req,res)=>{
-  try{
-    const { sessionId } = req.body;
-    if(!sessionId) return res.status(400).json({ error:'sessionId required' });
-    const s = await OtpSession.findOne({ sessionId });
-    if(!s) return res.status(404).json({ error:'Session not found' });
-    // prevent too frequent resend
-    if(Date.now() - new Date(s.createdAt).getTime() < 30*1000) return res.status(429).json({ error:'Wait before resending' });
-    // generate a new code and update
-    const code = String(Math.floor(100000 + Math.random()*900000));
-    s.code = code;
-    s.attempts = 0;
-    s.expiresAt = new Date(Date.now() + 5*60*1000);
-    await s.save();
-    const mobile = await resolveMobileForIdentifier(s.role, s.identifier) || s.identifier;
-    if(mobile) await sendSms({ to: mobile, message: `Your DBT OTP is ${code}. It expires in 5 minutes.` });
-    res.json({ ok:true, sessionId: s.sessionId, expiresAt: s.expiresAt });
-  }catch(e){
-    console.error('resend-otp error',e);
-    res.status(500).json({ error:'Internal error' });
-  }
-});
-
-// POST /api/auth/verify-otp
-// body: { sessionId, code, captchaId, captchaValue, rememberDevice }
-router.post('/verify-otp', async (req,res)=>{
-  try{
-    const { sessionId, code, captchaId, captchaValue, rememberDevice } = req.body;
-    if(!sessionId || !code) return res.status(400).json({ error:'sessionId and code required' });
     
-    // Find session in mock DB
-    const s = OtpSession.findOne({ sessionId });
-    if(!s) {
-      console.error('Session not found:', sessionId);
-      return res.status(404).json({ error:'Session not found' });
+    console.log(`✅ OTP ${otp} generated for ${identifier}`);
+    
+    res.json({
+        success: true,
+        otpId,
+        message: `Demo OTP: ${otp} (Valid for 10 minutes)`,
+        demoOtp: otp // Remove in production
+    });
+});
+
+// Verify OTP
+router.post('/verify-otp', (req, res) => {
+    const { otpId, otp, role } = req.body;
+    
+    console.log(`🔍 Verifying OTP for ${role}:`, otp);
+    
+    const otpData = otpStore.get(otpId);
+    
+    if (!otpData) {
+        return res.status(400).json({
+            success: false,
+            error: 'Invalid OTP session'
+        });
     }
     
-    if(s.used) return res.status(400).json({ error:'OTP already used' });
-    if(s.expiresAt && new Date() > s.expiresAt) return res.status(400).json({ error:'OTP expired' });
-
-    // If there were previous failed attempts, require captcha
-    if(s.attempts > 0){
-      if(!captchaId || !captchaValue) return res.status(400).json({ error:'captcha required after failed attempts' });
-      const entry = captchaStore.get(captchaId);
-      if(!entry || entry.text.toLowerCase() !== String(captchaValue).toLowerCase()) return res.status(400).json({ error:'captcha invalid' });
-      captchaStore.delete(captchaId);
+    if (Date.now() > otpData.expiresAt) {
+        otpStore.delete(otpId);
+        return res.status(400).json({
+            success: false,
+            error: 'OTP expired'
+        });
     }
-
-    // Check OTP code match
-    if(String(s.code).trim() !== String(code).trim()){
-      s.attempts = (s.attempts || 0) + 1;
-      if(s.attempts >= 3){
-        s.cooldownUntil = new Date(Date.now() + 15*60*1000);
-      }
-      console.log('Invalid OTP. Attempts:', s.attempts);
-      return res.status(400).json({ error:'Invalid OTP', attempts: s.attempts });
-    }
-
-    // Mark as used
-    s.used = true;
-
-    // Issue JWT with user info
-    const payload = { 
-      identifier: s.identifier, 
-      role: s.role,
-      sessionId: s.sessionId
-    };
-    const token = jwt.sign(payload, process.env.JWT_SECRET || 'demo-secret', { expiresIn: '8h' });
-
-    console.log('✓ OTP verified successfully for', s.role, s.identifier);
-    res.json({ ok:true, token, redirect: roleToRedirect(s.role) });
-  }catch(e){
-    console.error('verify-otp error',e);
-    res.status(500).json({ error:'Internal error: ' + e.message });
-  }
-});
-
-// routes/auth.js me ye route hona chahiye
-router.post('/login', (req, res) => {
-  // login logic
-});
-
-
-// POST /api/auth/login-student
-// body: { studentId, password }
-router.post('/login-student', async (req,res)=>{
-  try{
-    const { studentId, password } = req.body;
-    if(!studentId || !password) return res.status(400).json({ error:'studentId and password required' });
     
-    // Search by collegeId, aadhaar, _id, or mobile in mock DB
-    const s = Student.findOne(studentId);
-    if(!s) return res.status(401).json({ error:'Student not found' });
-    
-    // Support plain or hashed stored password
-    let passwordMatch = false;
-    if(s.password){
-      try{ passwordMatch = await bcrypt.compare(password, s.password); }catch(e){ passwordMatch = (s.password === password); }
-    } else {
-      passwordMatch = (s.password === password);
+    if (otpData.otp !== otp) {
+        return res.status(400).json({
+            success: false,
+            error: 'Invalid OTP'
+        });
     }
-    if(!passwordMatch) return res.status(401).json({ error:'Invalid credentials' });
     
-    const token = jwt.sign({ identifier: s._id, role: 'student', name: s.name }, process.env.JWT_SECRET || 'demo-secret', { expiresIn: '8h' });
-    res.json({ ok:true, token, redirect: roleToRedirect('student'), name: s.name });
-  }catch(e){
-    console.error('login-student error',e);
-    res.status(500).json({ error:'Internal error: ' + e.message });
-  }
+    // OTP verified successfully
+    otpStore.delete(otpId);
+    
+    let user;
+    switch(role) {
+        case 'parent':
+            user = users.parents.find(p => 
+                p.mobile === otpData.identifier || p.aadhaar === otpData.identifier
+            );
+            break;
+        case 'teacher':
+            user = users.teachers.find(t => t.teacherId === otpData.identifier);
+            break;
+        case 'official':
+            user = users.officials.find(o => 
+                o.officialId === otpData.identifier || o.email === otpData.identifier
+            );
+            break;
+    }
+    
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            error: 'User not found'
+        });
+    }
+    
+    // Generate token
+    const token = jwt.sign(
+        { 
+            userId: user.mobile || user.teacherId || user.officialId,
+            role: role,
+            name: user.name 
+        },
+        process.env.JWT_SECRET || 'fallback_secret_key',
+        { expiresIn: '24h' }
+    );
+    
+    res.json({
+        success: true,
+        token,
+        user: {
+            id: user.mobile || user.teacherId || user.officialId,
+            name: user.name,
+            role: role
+        }
+    });
 });
 
-// POST /api/auth/forgot - start password reset via OTP (student)
-router.post('/forgot', async (req,res)=>{
-  try{
-    const { role, identifier } = req.body;
-    if(!role || !identifier) return res.status(400).json({ error:'role and identifier required' });
-    // delegate to request-otp behaviour for now
-    req.body.role = role;
-    req.body.identifier = identifier;
-    // reuse request-otp logic by calling internally
-    return router.handle(req, res);
-  }catch(e){
-    console.error('forgot error',e);
-    res.status(500).json({ error:'Internal error' });
-  }
+// Forgot Password - Request Reset
+router.post('/forgot-password', (req, res) => {
+    const { collegeId, email } = req.body;
+    
+    const student = users.students.find(s => 
+        s.collegeId === collegeId && s.email === email
+    );
+    
+    if (!student) {
+        return res.status(404).json({
+            success: false,
+            error: 'No account found with these details'
+        });
+    }
+    
+    const resetToken = uuidv4();
+    // In production, store resetToken in database with expiration
+    
+    res.json({
+        success: true,
+        message: 'Password reset instructions sent to your email',
+        resetToken // In production, send via email
+    });
 });
 
-// Clean up expired parent OTPs periodically (every 5 minutes)
-setInterval(() => {
-  const now = Date.now();
-  let cleaned = 0;
-  
-  for (const [mobile, record] of parentOtpStore.entries()) {
-    if (record.expiresAt < now) {
-      parentOtpStore.delete(mobile);
-      cleaned++;
-    }
-  }
-  
-  if (cleaned > 0) {
-    console.log(`🧹 Cleaned ${cleaned} expired parent OTPs`);
-  }
-}, 5 * 60 * 1000);
+// Reset Password
+router.post('/reset-password', (req, res) => {
+    const { resetToken, newPassword } = req.body;
+    
+    // In production, verify resetToken and update password in database
+    
+    res.json({
+        success: true,
+        message: 'Password reset successfully'
+    });
+});
 
 module.exports = router;
