@@ -76,6 +76,11 @@
         border-radius: 8px;
         text-decoration: none;
         transition: 0.3s;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
     }
 
     .proceed-btn:hover {
@@ -128,12 +133,12 @@
     </div>
 
 <div class="role-grid">
-  <!-- DBT Card -->
-  <article class="role-card student" onclick="location.href='dbt-status.html'">
+  <!-- DBT Status Card - UPDATED -->
+  <article class="role-card student">
     <div class="role-badge">🎓</div>
-    <h3>DBT Status Card</h3>
-    <p>Displays DBT status with color indicators.</p>
-    <a class="proceed-btn" href="dbt-status.html">Proceed →</a>
+    <h3>Check DBT Status</h3>
+    <p>Verify your DBT status using Aadhaar OTP verification</p>
+   <a class="proceed-btn" href="aadhar_login.html">Proceed →</a>
   </article>
 
   <article class="role-card student" onclick="location.href='gamified_zone.html'">
@@ -197,6 +202,12 @@ document.addEventListener('DOMContentLoaded', function() {
   
   console.log('✅ Authentication successful');
 });
+
+// NEW: Check DBT Status function
+function checkDBTStatus() {
+    console.log('🔍 Redirecting to Aadhaar verification...');
+    window.location.href = 'aadhaar_login.html';
+}
 
 // Logout functionality
 document.querySelector('.back-btn').addEventListener('click', function(e) {

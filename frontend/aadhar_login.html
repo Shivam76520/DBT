@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar Verification - DBT Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .back-home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-home-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #1e6fb8, #1554a0);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 15s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-30px, -30px) rotate(360deg); }
+        }
+
+        .login-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .login-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .login-body {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1e6fb8;
+            box-shadow: 0 0 0 3px rgba(30, 111, 184, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1e6fb8, #1554a0);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(30, 111, 184, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .otp-section {
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e6fb8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .step {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: #1e6fb8;
+            transform: scale(1.2);
+        }
+
+        .resend-otp {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+        }
+
+        .resend-otp a {
+            color: #1e6fb8;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .resend-otp a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #dc2626;
+            display: none;
+        }
+
+        .success-message {
+            background: #f0fdf4;
+            color: #16a34a;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #16a34a;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .login-header {
+                padding: 30px 20px;
+            }
+            
+            .login-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .login-body {
+                padding: 30px 20px;
+            }
+            
+            .back-home-btn {
+                top: 15px;
+                left: 15px;
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+
+        .aadhaar-format {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    
+    <a href="student_dashboard.html" class="back-home-btn">Back</a>
+
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🔐 Aadhaar Verification</h1>
+            <p>Verify your identity to check DBT status</p>
+        </div>
+        
+        <div class="login-body">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step1"></div>
+                <div class="step" id="step2"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message"></div>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message"></div>
+
+            <!-- Aadhaar Input Section -->
+            <div id="aadhaarSection">
+                <div class="info-text">
+                    Enter your 12-digit Aadhaar number to receive OTP
+                </div>
+
+                <div class="form-group">
+                    <label for="aadhaarNumber">Aadhaar Number</label>
+                    <input 
+                        type="text" 
+                        id="aadhaarNumber" 
+                        class="form-input"
+                        placeholder="Enter 12-digit Aadhaar number"
+                        maxlength="14"
+                        autocomplete="off"
+                    >
+                    
+                </div>
+
+                <button class="submit-btn" onclick="requestOTP()">
+                    📱 Send OTP
+                </button>
+            </div>
+
+            <!-- OTP Input Section -->
+            <div id="otpSection" class="otp-section">
+                <div class="info-text">
+                    Enter the 6-digit OTP sent to your registered mobile number
+                </div>
+
+                <div class="form-group">
+                    <label for="otpInput">OTP Verification</label>
+                    <input 
+                        type="text" 
+                        id="otpInput" 
+                        class="form-input"
+                        placeholder="Enter 6-digit OTP"
+                        maxlength="6"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <button class="submit-btn" onclick="verifyOTP()">
+                    ✅ Verify OTP
+                </button>
+
+                <div class="resend-otp">
+                    Didn't receive OTP? <a onclick="resendOTP()">Resend OTP</a>
+                </div>
+
+                <button class="submit-btn" style="background: linear-gradient(135deg, #6b7280, #4b5563); margin-top: 15px;" onclick="goBackToAadhaar()">
+                    ↩️ Back
+                </button>
+            </div>
+
+            <!-- Loading Section -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Processing your request...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentOtpId = '';
+        let currentAadhaar = '';
+
+        // Format Aadhaar input automatically
+        document.getElementById('aadhaarNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            if (value.length > 12) value = value.substring(0, 12);
+            
+            // Add spaces for readability: XXXX XXXX XXXX
+            if (value.length > 8) {
+                value = value.substring(0, 8) + ' ' + value.substring(8);
+            }
+            if (value.length > 4) {
+                value = value.substring(0, 4) + ' ' + value.substring(4);
+            }
+            
+            e.target.value = value;
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        function updateStepIndicator(step) {
+            document.getElementById('step1').classList.toggle('active', step === 1);
+            document.getElementById('step2').classList.toggle('active', step === 2);
+        }
+
+        function requestOTP() {
+            const aadhaarInput = document.getElementById('aadhaarNumber');
+            const aadhaar = aadhaarInput.value.replace(/\s/g, '');
+            
+            if (!aadhaar || aadhaar.length !== 12) {
+                showError('Please enter a valid 12-digit Aadhaar number');
+                aadhaarInput.focus();
+                return;
+            }
+
+            // Validate Aadhaar format (should contain only digits)
+            if (!/^\d+$/.test(aadhaar)) {
+                showError('Aadhaar number should contain only digits (0-9)');
+                aadhaarInput.focus();
+                return;
+            }
+
+            currentAadhaar = aadhaar;
+            hideMessages();
+            showLoading(true);
+
+            console.log('Requesting OTP for Aadhaar:', aadhaar);
+
+            // ✅ PORT 5000 USE KARO
+            fetch('http://localhost:5000/api/aadhaar/request-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ aadhaar: aadhaar })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                showLoading(false);
+                console.log('OTP Response:', data);
+                
+                if (data.success) {
+                    currentOtpId = data.otpId;
+                    
+                    // Switch to OTP section
+                    document.getElementById('aadhaarSection').style.display = 'none';
+                    document.getElementById('otpSection').style.display = 'block';
+                    updateStepIndicator(2);
+                    
+                    // Auto-focus OTP input
+                    document.getElementById('otpInput').focus();
+                    
+                    showSuccess('OTP sent successfully! Please check your registered mobile.');
+                    
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                console.error('Error:', error);
+                showError('Network error: Please check if backend server is running on port 5000');
+            });
+        }
+
+        function verifyOTP() {
+            const otpInput = document.getElementById('otpInput');
+            const otp = otpInput.value.trim();
+
+            if (!otp || otp.length !== 6) {
+                showError('Please enter a valid 6-digit OTP');
+                otpInput.focus();
+                return;
+            }
+
+            // Validate OTP format (should contain only digits)
+            if (!/^\d+$/.test(otp)) {
+                showError('OTP should contain only digits (0-9)');
+                otpInput.focus();
+                return;
+            }
+
+            hideMessages();
+            showLoading(true);
+
+            console.log('Verifying OTP:', otp, 'for Aadhaar:', currentAadhaar);
+
+            // ✅ PORT 5000 USE KARO
+            fetch('http://localhost:5000/api/aadhaar/verify-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    otpId: currentOtpId, 
+                    otp: otp,
+                    aadhaar: currentAadhaar
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                showLoading(false);
+                console.log('Verify OTP Response:', data);
+                
+                if (data.success) {
+                    // ✅ Successfully verified - Save data and redirect
+                    localStorage.setItem('dbtStatusData', JSON.stringify(data.data));
+                    console.log('Data saved to localStorage:', data.data);
+                    
+                    showSuccess('Verification successful! Redirecting to DBT status...');
+                    
+                    // Redirect to DBT status page
+                    setTimeout(() => {
+                        window.location.href = 'student_dbt_status.html';
+                    }, 1500);
+                    
+                } else {
+                    showError(data.error);
+                    otpInput.focus();
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                console.error('Error:', error);
+                showError('Network error: Please check if backend server is running on port 5000');
+            });
+        }
+
+        function resendOTP() {
+            if (!currentAadhaar) {
+                showError('Please enter Aadhaar number first');
+                return;
+            }
+            
+            showSuccess('Resending OTP...');
+            requestOTP();
+        }
+
+        function goBackToAadhaar() {
+            document.getElementById('aadhaarSection').style.display = 'block';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('otpInput').value = '';
+            updateStepIndicator(1);
+            hideMessages();
+            
+            // Auto-focus Aadhaar input
+            document.getElementById('aadhaarNumber').focus();
+        }
+
+        // Enter key support
+        document.getElementById('aadhaarNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                requestOTP();
+            }
+        });
+
+        document.getElementById('otpInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyOTP();
+            }
+        });
+
+        // Auto-focus on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('aadhaarNumber').focus();
+        });
+    </script>
+</body>
+</html>

@@ -16,16 +16,12 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 // Import routes
 const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/student');
-const parentRoutes = require('./routes/parent');
-const teacherRoutes = require('./routes/teacher');
-const officialRoutes = require('./routes/official');
+const aadhaarRoutes = require('./routes/aadhaar'); // New route for Aadhaar OTP
 
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
-app.use('/api/parent', parentRoutes);
-app.use('/api/teacher', teacherRoutes);
-app.use('/api/official', officialRoutes);
+app.use('/api/aadhaar', aadhaarRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -55,6 +51,7 @@ app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
     console.log(`📧 OTP Service: Ready`);
     console.log(`🔐 JWT Auth: Enabled`);
+    console.log(`🔑 Aadhaar OTP: Enabled`);
     console.log(`🌐 Frontend: http://localhost:${PORT}`);
     console.log(`🔗 API: http://localhost:${PORT}/api/health`);
 });

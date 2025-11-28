@@ -3,276 +3,416 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student DBT Status Card</title>
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            margin: 0;
-            padding: 40px;
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .slide-container {
-            position: relative;
-            overflow: hidden;
-            width: 100%;
-            height: 500px;
-        }
-        .slide {
-            display: none;
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-            border: 1px solid #eaeaea;
-            height: 100%;
-            box-sizing: border-box;
-        }
-        .slide.active {
-            display: block;
-        }
-        .slide h3 {
-            margin-top: 0;
-            color: #005bbb;
-        }
-        .status-indicator {
-            display: inline-block;
-            padding: 10px 15px;
-            border-radius: 5px;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        .status-enabled {
-            background: #e8f5e8;
-            color: #2e7d32;
-        }
-        .status-disabled {
-            background: #ffebee;
-            color: #c62828;
-        }
-        .detail-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-        .detail-item {
-            background: #f9f9f9;
-            padding: 10px;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
-        .detail-item h4 {
-            margin: 0 0 5px 0;
-            color: #005bbb;
-            font-size: 14px;
-        }
-        .detail-item p {
-            margin: 0;
-            font-size: 14px;
-        }
-        .navigation {
-            text-align: center;
-            margin-top: 20px;
-        }
-        .nav-btn {
-            background: #005bbb;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 0 10px;
-            font-size: 14px;
-        }
-        .nav-btn:hover {
-            background: #004a99;
-        }
-        .nav-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-        .back-btn {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            padding: 10px 14px;
-            margin: 0;
-            font-size: 14px;
-            color: white;
-            background: #005bbb;
-            border-radius: 8px;
-            text-decoration: none;
-            transition: 0.3s;
-            z-index: 1000;
-        }
-        .back-btn:hover {
-            background: #004a99;
-        }
-    </style>
+    <title>DBT Status - Student Dashboard</title>
+    <link rel="stylesheet" href="styless.css">
 </head>
 <body>
-    <div class="container">
-        <a href="student_dashboard.html" class="back-btn">← Back to Student Dashboard</a>
+    <a href="student_dashboard.html" class="back-btn">← Back to Dashboard</a>
 
-        <h1>Student DBT Status Card</h1>
+    <div class="dbt-status-container">
+        <!-- DBT Hero Section -->
+        <section class="dbt-hero-section">
+            <h1 class="dbt-hero-title">🎓 DBT Status Report</h1>
+            <p class="dbt-hero-subtitle">Direct Benefit Transfer Status & Analytics</p>
+            
+            <!-- WhatsApp Notify Button in Hero -->
+            <button class="action-btn whatsapp-btn" onclick="openWhatsAppModal()">
+                📱 Notify Parent via WhatsApp
+            </button>
+        </section>
 
-        <div class="slide-container">
-            <!-- Slide 1: Personal Details -->
-            <div class="slide active" id="slide1">
-                <h3>Personal Details</h3>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <h4>Name</h4>
-                        <p>John Doe</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Student ID</h4>
-                        <p>STU2023001</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Aadhaar Number</h4>
-                        <p>XXXX-XXXX-1234</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Mobile Number</h4>
-                        <p>+91-9876543210</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>School/College</h4>
-                        <p>ABC School</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Class/Year</h4>
-                        <p>10th Grade</p>
-                    </div>
-                </div>
+        <!-- DBT Status Tile -->
+        <section class="dbt-status-tile">
+            <div class="status-header">
+                <h2 class="status-title">DBT Status Check</h2>
+                <button class="check-now-btn" onclick="checkDBTStatus()">
+                    🔄 Check Now
+                </button>
             </div>
 
-            <!-- Slide 2: DBT Eligibility -->
-            <div class="slide" id="slide2">
-                <h3>DBT Eligibility Status</h3>
-                <div class="status-indicator status-enabled">
-                    Eligible for Education Benefits
-                </div>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <h4>Eligibility Criteria</h4>
-                        <p>✓ Age 6-18 years<br>✓ Enrolled in school<br>✓ Family income below threshold</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Benefits Available</h4>
-                        <p>• Scholarship amount<br>• Book allowance<br>• Uniform assistance</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Last Verification</h4>
-                        <p>2023-10-01</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Next Verification Due</h4>
-                        <p>2024-04-01</p>
-                    </div>
-                </div>
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Checking DBT status in real-time...</p>
             </div>
 
-            <!-- Slide 3: Payment History -->
-            <div class="slide" id="slide3">
-                <h3>Payment History</h3>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <h4>October 2023</h4>
-                        <p><strong>Amount:</strong> ₹2000<br><strong>Status:</strong> Received<br><strong>Date:</strong> 2023-10-15</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>September 2023</h4>
-                        <p><strong>Amount:</strong> ₹2000<br><strong>Status:</strong> Received<br><strong>Date:</strong> 2023-09-15</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>August 2023</h4>
-                        <p><strong>Amount:</strong> ₹2000<br><strong>Status:</strong> Received<br><strong>Date:</strong> 2023-08-15</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Total Received</h4>
-                        <p><strong>₹6000</strong><br>This Academic Year</p>
-                    </div>
-                </div>
+            <!-- Status Result -->
+            <div id="statusResult" class="status-result">
+                <!-- Dynamic content will be loaded here -->
             </div>
 
-            <!-- Slide 4: Bank Details -->
-            <div class="slide" id="slide4">
-                <h3>Bank Account Details</h3>
-                <div class="status-indicator status-enabled">
-                    Bank Account Linked Successfully
-                </div>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <h4>Bank Name</h4>
-                        <p>State Bank of India</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Account Number</h4>
-                        <p>XXXXXXX1234</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>IFSC Code</h4>
-                        <p>SBIN0001234</p>
-                    </div>
-                    <div class="detail-item">
-                        <h4>Account Holder</h4>
-                        <p>John Doe</p>
-                    </div>
-                </div>
-                <p style="margin-top: 20px; font-size: 12px; color: #666;">
-                    Note: Direct Benefit Transfer ensures payments reach your account securely.
-                </p>
-            </div>
-        </div>
+            <!-- Celebration Animation Container -->
+            <div id="celebration" class="celebration"></div>
+        </section>
 
-        <div class="navigation">
-            <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>Previous</button>
-            <span id="slideIndicator">1 / 4</span>
-            <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next</button>
+        <!-- Badges Section -->
+        <section class="badges-section">
+            <h2 class="text-center mb-20">🏆 Your DBT Achievements</h2>
+            <div class="badges-grid">
+                <div class="badge-card" id="firstCheckBadge">
+                    <div class="badge-icon">🔍</div>
+                    <div class="badge-name">First Check</div>
+                    <div class="badge-desc">Checked DBT status for the first time</div>
+                </div>
+                <div class="badge-card" id="dbtActiveBadge">
+                    <div class="badge-icon">✅</div>
+                    <div class="badge-name">DBT Active</div>
+                    <div class="badge-desc">Successfully activated DBT</div>
+                </div>
+                <div class="badge-card" id="quickCheckerBadge">
+                    <div class="badge-icon">⚡</div>
+                    <div class="badge-name">Quick Checker</div>
+                    <div class="badge-desc">Checked status within 24 hours</div>
+                </div>
+                <div class="badge-card" id="shareMasterBadge">
+                    <div class="badge-icon">📤</div>
+                    <div class="badge-name">Share Master</div>
+                    <div class="badge-desc">Shared status with parent</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Details Grid -->
+        <section class="details-grid">
+            <div class="detail-card">
+                <h3>Student Name</h3>
+                <p id="studentName">-</p>
+            </div>
+            <div class="detail-card">
+                <h3>Aadhaar Number</h3>
+                <p id="aadhaarNumber">-</p>
+            </div>
+            <div class="detail-card">
+                <h3>Bank Account</h3>
+                <p id="bankAccount">-</p>
+            </div>
+            <div class="detail-card">
+                <h3>IFSC Code</h3>
+                <p id="ifscCode">-</p>
+            </div>
+            <div class="detail-card">
+                <h3>Last Transaction</h3>
+                <p id="lastTransaction">-</p>
+            </div>
+            <div class="detail-card">
+                <h3>Next Expected</h3>
+                <p id="nextExpected">-</p>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="actions-section">
+            <button class="action-btn primary-btn" onclick="shareStatus()">
+                📤 Share Status
+            </button>
+            <button class="action-btn success-btn" onclick="downloadReport()">
+                📄 Download Report
+            </button>
+            <button class="action-btn secondary-btn" onclick="showDebugInfo()">
+                🐛 Debug Info
+            </button>
+            <a href="student_dashboard.html" class="action-btn secondary-btn">
+                🏠 Back to Dashboard
+            </a>
+        </section>
+    </div>
+
+    <!-- WhatsApp Modal -->
+    <div id="whatsappModal" class="whatsapp-modal">
+        <div class="modal-content">
+            <div class="modal-icon">📱</div>
+            <h3 class="modal-title">Notify Parent via WhatsApp</h3>
+            <p class="modal-message">Share your DBT status directly with your parent on WhatsApp</p>
+            <div class="modal-actions">
+                <button class="action-btn whatsapp-btn" onclick="shareViaWhatsApp()">
+                    Send WhatsApp Message
+                </button>
+                <button class="action-btn secondary-btn" onclick="closeWhatsAppModal()">
+                    Cancel
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Debug Info -->
+    <div id="debugInfo" class="debug-info" style="display: none;">
+        <strong>Debug Information:</strong>
+        <div id="debugContent"></div>
+    </div>
+
     <script>
-        let currentSlide = 1;
-        const totalSlides = 4;
+        // Load DBT status data from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔄 Loading DBT Status Page...');
+            
+            const dbtDataString = localStorage.getItem('dbtStatusData');
+            console.log('📦 localStorage data:', dbtDataString);
+            
+            if (!dbtDataString) {
+                showError('No DBT data found. Please verify your Aadhaar first.');
+                return;
+            }
 
-        function showSlide(slideNumber) {
-            // Hide all slides
-            const slides = document.querySelectorAll('.slide');
-            slides.forEach(slide => slide.classList.remove('active'));
+            try {
+                const dbtData = JSON.parse(dbtDataString);
+                displayDBTStatus(dbtData);
+                updateBadges(dbtData);
+                
+            } catch (error) {
+                console.error('❌ Error parsing DBT data:', error);
+                showError('Invalid data format. Please verify your Aadhaar again.');
+            }
+        });
 
-            // Show current slide
-            document.getElementById('slide' + slideNumber).classList.add('active');
+        function displayDBTStatus(data) {
+            const statusResult = document.getElementById('statusResult');
+            const isActive = data.status === 'active';
 
-            // Update navigation
-            document.getElementById('slideIndicator').textContent = slideNumber + ' / ' + totalSlides;
-            document.getElementById('prevBtn').disabled = slideNumber === 1;
-            document.getElementById('nextBtn').disabled = slideNumber === totalSlides;
+            statusResult.className = `status-result ${isActive ? 'status-active pulse-active' : 'status-inactive'}`;
+            
+            if (isActive) {
+                statusResult.innerHTML = `
+                    <div class="status-icon celebrate-emoji">✅</div>
+                    <div class="status-message">${data.message}</div>
+                    <div class="amount-display">₹${data.amount.toLocaleString()}</div>
+                    <div style="color: #666; font-size: 14px; margin-top: 15px;">
+                        Last updated: ${new Date(data.timestamp).toLocaleString()}
+                    </div>
+                `;
+                triggerCelebration();
+            } else {
+                statusResult.innerHTML = `
+                    <div class="status-icon">❌</div>
+                    <div class="status-message">${data.message}</div>
+                    <div style="color: #666; font-size: 14px; margin-top: 15px;">
+                        Last checked: ${new Date(data.timestamp).toLocaleString()}
+                    </div>
+                `;
+            }
+
+            // Update details
+            document.getElementById('studentName').textContent = data.studentName || 'N/A';
+            document.getElementById('aadhaarNumber').textContent = data.aadhaar || 'N/A';
+            document.getElementById('bankAccount').textContent = data.accountNumber || 'N/A';
+            document.getElementById('ifscCode').textContent = data.ifsc || 'N/A';
+            document.getElementById('lastTransaction').textContent = data.lastTransaction || 'No transactions';
+            document.getElementById('nextExpected').textContent = data.nextExpected || 'Not available';
         }
 
-        function nextSlide() {
-            if (currentSlide < totalSlides) {
-                currentSlide++;
-                showSlide(currentSlide);
+        function checkDBTStatus() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const checkNowBtn = document.querySelector('.check-now-btn');
+            
+            // Show loading
+            loadingSpinner.style.display = 'block';
+            checkNowBtn.disabled = true;
+            checkNowBtn.innerHTML = '⏳ Checking...';
+            
+            // Simulate API call with real-time checking
+            setTimeout(() => {
+                const dbtDataString = localStorage.getItem('dbtStatusData');
+                if (dbtDataString) {
+                    const dbtData = JSON.parse(dbtDataString);
+                    
+                    // Update timestamp to show real-time check
+                    dbtData.timestamp = new Date().toISOString();
+                    localStorage.setItem('dbtStatusData', JSON.stringify(dbtData));
+                    
+                    displayDBTStatus(dbtData);
+                    earnBadge('quickCheckerBadge');
+                }
+                
+                // Hide loading
+                loadingSpinner.style.display = 'none';
+                checkNowBtn.disabled = false;
+                checkNowBtn.innerHTML = '🔄 Check Now';
+                
+            }, 2000); // 2 second delay to simulate API call
+        }
+
+        function triggerCelebration() {
+            const celebration = document.getElementById('celebration');
+            celebration.style.display = 'block';
+            
+            // Create confetti
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = getRandomColor();
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                celebration.appendChild(confetti);
+            }
+            
+            // Hide celebration after animation
+            setTimeout(() => {
+                celebration.style.display = 'none';
+                celebration.innerHTML = '';
+            }, 5000);
+        }
+
+        function getRandomColor() {
+            const colors = ['#16a34a', '#f59e0b', '#ef4444', '#1e6fb8', '#8b5cf6'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function updateBadges(data) {
+            // Earn first check badge
+            earnBadge('firstCheckBadge');
+            
+            // Earn DBT active badge if active
+            if (data.status === 'active') {
+                earnBadge('dbtActiveBadge');
             }
         }
 
-        function prevSlide() {
-            if (currentSlide > 1) {
-                currentSlide--;
-                showSlide(currentSlide);
+        function earnBadge(badgeId) {
+            const badge = document.getElementById(badgeId);
+            badge.classList.add('earned');
+            badge.style.transform = 'scale(1.1)';
+            
+            setTimeout(() => {
+                badge.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function openWhatsAppModal() {
+            document.getElementById('whatsappModal').style.display = 'block';
+            earnBadge('shareMasterBadge');
+        }
+
+        function closeWhatsAppModal() {
+            document.getElementById('whatsappModal').style.display = 'none';
+        }
+
+        function shareViaWhatsApp() {
+            const dbtData = JSON.parse(localStorage.getItem('dbtStatusData'));
+            if (!dbtData) return;
+
+            const status = dbtData.status === 'active' ? 'Active ✅' : 'Inactive ❌';
+            const amount = dbtData.amount ? `₹${dbtData.amount}` : 'Not applicable';
+            
+            const message = `🎓 *DBT Status Update*\n\n` +
+                          `*Student:* ${dbtData.studentName}\n` +
+                          `*Status:* ${status}\n` +
+                          `*Amount:* ${amount}\n` +
+                          `*Last Transaction:* ${dbtData.lastTransaction || 'None'}\n` +
+                          `*Next Expected:* ${dbtData.nextExpected || 'Not available'}\n\n` +
+                          `_Generated via DBT Portal_`;
+
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+            closeWhatsAppModal();
+            
+            alert('WhatsApp sharing opened!');
+        }
+
+        function shareStatus() {
+            const dbtData = JSON.parse(localStorage.getItem('dbtStatusData'));
+            if (!dbtData) {
+                alert('No DBT data available to share');
+                return;
+            }
+            
+            const status = dbtData.status === 'active' ? 'Active' : 'Inactive';
+            const amount = dbtData.amount ? `₹${dbtData.amount}` : 'Not applicable';
+            
+            const message = `DBT Status Report:\n\n` +
+                          `Student: ${dbtData.studentName}\n` +
+                          `Status: ${status}\n` +
+                          `Amount: ${amount}\n` +
+                          `Last Transaction: ${dbtData.lastTransaction || 'None'}\n` +
+                          `Aadhaar: ${dbtData.aadhaar}\n\n` +
+                          `Generated on: ${new Date().toLocaleDateString()}`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'DBT Status Report',
+                    text: message
+                });
+            } else {
+                navigator.clipboard.writeText(message).then(() => {
+                    alert('Status copied to clipboard!');
+                });
             }
         }
 
-        // Initialize
-        showSlide(currentSlide);
+        function downloadReport() {
+            const dbtData = JSON.parse(localStorage.getItem('dbtStatusData'));
+            if (!dbtData) {
+                alert('No DBT data available to download');
+                return;
+            }
+            
+            const status = dbtData.status === 'active' ? 'Active' : 'Inactive';
+            
+            const report = `
+DBT STATUS REPORT
+=================
+
+Student Information:
+-------------------
+Name: ${dbtData.studentName}
+Aadhaar: ${dbtData.aadhaar}
+Phone: ${dbtData.phone || 'N/A'}
+Email: ${dbtData.email || 'N/A'}
+
+DBT Status:
+-----------
+Status: ${status}
+Amount: ${dbtData.amount ? '₹' + dbtData.amount : 'N/A'}
+Last Transaction: ${dbtData.lastTransaction || 'None'}
+Next Expected: ${dbtData.nextExpected || 'Not available'}
+
+Bank Details:
+-------------
+Bank: ${dbtData.bankName}
+Account: ${dbtData.accountNumber}
+IFSC: ${dbtData.ifsc}
+
+Report Generated: ${new Date().toLocaleString()}
+            `.trim();
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `DBT_Status_${dbtData.studentName.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Report downloaded successfully!');
+        }
+
+        function showError(message) {
+            const statusResult = document.getElementById('statusResult');
+            statusResult.className = 'status-result status-inactive';
+            statusResult.innerHTML = `
+                <div class="status-icon">⚠️</div>
+                <div class="status-message">${message}</div>
+                <button class="action-btn primary-btn" onclick="window.location.href='aadhaar_login.html'" style="margin-top: 15px;">
+                    Verify Aadhaar Again
+                </button>
+            `;
+        }
+
+        function showDebugInfo() {
+            const debugInfo = document.getElementById('debugInfo');
+            const debugContent = document.getElementById('debugContent');
+            
+            const dbtDataString = localStorage.getItem('dbtStatusData');
+            const dbtData = dbtDataString ? JSON.parse(dbtDataString) : null;
+            
+            debugContent.innerHTML = `
+                <div><strong>LocalStorage Data:</strong> ${dbtDataString || 'NULL'}</div>
+                <div><strong>Data Structure:</strong> ${JSON.stringify(dbtData, null, 2)}</div>
+                <div><strong>Timestamp:</strong> ${new Date().toLocaleString()}</div>
+            `;
+            
+            debugInfo.style.display = 'block';
+        }
     </script>
 </body>
 </html>
